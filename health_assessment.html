@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全面健康指标计算器（医学标准）</title>
+    <style>
+        /* 全局样式重置与基础设置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #4f46e5;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --light-color: #f3f4f6;
+            --dark-color: #1f2937;
+            --gray-color: #6b7280;
+            --white-color: #ffffff;
+            --border-radius: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #f9fafb;
+            color: var(--dark-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        /* 容器与响应式布局 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .step-content, .results-grid {
+                flex-direction: column;
+            }
+
+            .form-group {
+                width: 100% !important;
+            }
+        }
+
+        /* 头部样式 */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--light-color);
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+
+        .header p {
+            color: var(--gray-color);
+            font-size: 1.1rem;
+        }
+
+        /* 步骤导航 */
+        .steps-nav {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .step-btn {
+            padding: 12px 24px;
+            background-color: var(--light-color);
+            border: none;
+            border-radius: var(--border-radius);
+            margin: 0 8px 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            color: var(--gray-color);
+        }
+
+        .step-btn.active {
+            background-color: var(--primary-color);
+            color: var(--white-color);
+        }
+
+        .step-btn:hover:not(.active) {
+            background-color: #e5e7eb;
+        }
+
+        /* 步骤内容 */
+        .step-container {
+            background-color: var(--white-color);
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .step-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-title {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 15px;
+        }
+
+        .step-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        /* 表单样式 */
+        .form-group {
+            width: calc(50% - 10px);
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .form-group {
+                width: 100% !important;
+            }
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .unit-switch {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .unit-btn {
+            padding: 8px 16px;
+            background-color: var(--light-color);
+            border: 1px solid #d1d5db;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .unit-btn.active {
+            background-color: var(--primary-color);
+            color: var(--white-color);
+            border-color: var(--primary-color);
+        }
+
+        /* 按钮样式 */
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--white-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-secondary {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e5e7eb;
+        }
+
+        .btn-calculate {
+            width: 100%;
+            background-color: var(--success-color);
+            color: var(--white-color);
+            margin-top: 20px;
+        }
+
+        .btn-calculate:hover {
+            background-color: #059669;
+        }
+
+        .btn-export {
+            background-color: var(--secondary-color);
+            color: var(--white-color);
+            margin-top: 20px;
+        }
+
+        .btn-export:hover {
+            background-color: #4338ca;
+        }
+
+        /* 结果展示样式 */
+        .results-container {
+            background-color: var(--white-color);
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .results-title {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .results-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .result-card {
+            width: calc(33.333% - 15px);
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        @media (max-width: 992px) {
+            .result-card {
+                width: calc(50% - 10px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .result-card {
+                width: 100%;
+            }
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .result-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--dark-color);
+        }
+
+        .result-desc {
+            color: var(--gray-color);
+            font-size: 0.95rem;
+        }
+
+        .result-risk {
+            margin-top: 10px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .risk-normal {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .risk-warning {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .risk-danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        /* BMI 刻度尺 */
+        .bmi-scale {
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(90deg,
+                #10b981 0%,
+                #10b981 25%,
+                #f59e0b 25%,
+                #f59e0b 50%,
+                #ef4444 50%,
+                #ef4444 75%,
+                #991b1b 75%,
+                #991b1b 100%);
+            border-radius: 30px;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bmi-markers {
+            display: flex;
+            justify-content: space-between;
+            position: absolute;
+            width: 100%;
+            top: -25px;
+            padding: 0 20px;
+        }
+
+        .bmi-marker {
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+
+        .bmi-pointer {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            background-color: var(--white-color);
+            border: 3px solid var(--dark-color);
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .bmi-pointer::after {
+            content: "";
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 30px;
+            background-color: var(--dark-color);
+        }
+
+        /* 图表容器 */
+        .chart-container {
+            width: 100%;
+            height: 400px;
+            margin: 30px 0;
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+            padding: 20px;
+        }
+
+        /* 建议与历史记录样式 */
+        .advice-container, .history-container {
+            background-color: var(--white-color);
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .advice-title, .history-title {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .advice-list {
+            list-style-type: disc;
+            padding-left: 20px;
+            color: var(--dark-color);
+        }
+
+        .advice-list li {
+            margin-bottom: 10px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .history-table th, .history-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-color);
+        }
+
+        .history-table th {
+            background-color: var(--light-color);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .history-table tr:hover {
+            background-color: rgba(243, 244, 246, 0.5);
+        }
+    </style>
+    <!-- 引入Chart.js用于图表展示 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- 引入jsPDF用于PDF导出 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部区域 -->
+        <div class="header">
+            <h1>全面健康指标计算器</h1>
+            <p>基于医学标准 | 支持BMI、体脂率、理想体重、热量需求计算</p>
+        </div>
+
+        <!-- 单位切换 -->
+        <div class="unit-switch">
+            <span>单位系统：</span>
+            <button class="unit-btn active" id="metric-unit">公制（kg/cm）</button>
+            <button class="unit-btn" id="imperial-unit">英制（lb/in）</button>
+        </div>
+
+        <!-- 步骤导航 -->
+        <div class="steps-nav">
+            <button class="step-btn active" data-step="1">1. 基本信息</button>
+            <button class="step-btn" data-step="2">2. 身体测量</button>
+            <button class="step-btn" data-step="3">3. 体脂细节</button>
+            <button class="step-btn" data-step="4">4. 生活习惯</button>
+            <button class="step-btn" data-step="5">5. 查看结果</button>
+        </div>
+
+        <!-- 步骤1：基本信息 -->
+        <div class="step-container active" id="step1">
+            <h2 class="step-title">基本个人信息</h2>
+            <div class="step-content">
+                <div class="form-group">
+                    <label for="fullname">姓名</label>
+                    <input type="text" id="fullname" placeholder="请输入您的姓名" required>
+                </div>
+                <div class="form-group">
+                    <label for="age">年龄（岁）</label>
+                    <input type="number" id="age" min="18" max="120" placeholder="18-120" required>
+                </div>
+                <div class="form-group">
+                    <label for="gender">性别</label>
+                    <select id="gender" required>
+                        <option value="">请选择性别</option>
+                        <option value="male">男性</option>
+                        <option value="female">女性</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="height">身高（公制：厘米 | 英制：英寸）</label>
+                    <input type="number" id="height" step="0.1" placeholder="请输入身高" required>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" disabled>上一步</button>
+                <button class="btn btn-primary" id="to-step2">下一步</button>
+            </div>
+        </div>
+
+        <!-- 步骤2：身体测量 -->
+        <div class="step-container" id="step2">
+            <h2 class="step-title">基础身体测量数据</h2>
+            <div class="step-content">
+                <div class="form-group">
+                    <label for="weight">体重（公制：千克 | 英制：磅）</label>
+                    <input type="number" id="weight" step="0.1" placeholder="请输入体重" required>
+                </div>
+                <div class="form-group">
+                    <label for="waist">腰围（公制：厘米 | 英制：英寸）</label>
+                    <input type="number" id="waist" step="0.1" placeholder="请输入腰围" required>
+                </div>
+                <div class="form-group">
+                    <label for="hip">臀围（公制：厘米 | 英制：英寸）</label>
+                    <input type="number" id="hip" step="0.1" placeholder="请输入臀围" required>
+                </div>
+                <div class="form-group">
+                    <label for="neck">颈围（公制：厘米 | 英制：英寸）</label>
+                    <input type="number" id="neck" step="0.1" placeholder="请输入颈围" required>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" id="to-step1">上一步</button>
+                <button class="btn btn-primary" id="to-step3">下一步</button>
+            </div>
+        </div>
+
+        <!-- 步骤3：体脂细节 -->
+        <div class="step-container" id="step3">
+            <h2 class="step-title">体脂率详细测量数据</h2>
+            <div class="step-content">
+                <div class="form-group">
+                    <label for="chest-skin">胸部皮褶厚度（男性/女性，mm）</label>
+                    <input type="number" id="chest-skin" step="0.1" placeholder="仅用于Jackson-Pollock公式" >
+                </div>
+                <div class="form-group">
+                    <label for="abdomen-skin">腹部皮褶厚度（mm）</label>
+                    <input type="number" id="abdomen-skin" step="0.1" placeholder="仅用于Jackson-Pollock公式" >
+                </div>
+                <div class="form-group">
+                    <label for="thigh-skin">大腿皮褶厚度（mm）</label>
+                    <input type="number" id="thigh-skin" step="0.1" placeholder="仅用于Jackson-Pollock公式" >
+                </div>
+                <div class="form-group">
+                    <label for="bia-value">BIA生物电阻抗值（Ω）</label>
+                    <input type="number" id="bia-value" step="0.1" placeholder="仅用于BIA模拟算法" >
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" id="to-step2-2">上一步</button>
+                <button class="btn btn-primary" id="to-step4">下一步</button>
+            </div>
+        </div>
+
+        <!-- 步骤4：生活习惯 -->
+        <div class="step-container" id="step4">
+            <h2 class="step-title">生活习惯与活动水平</h2>
+            <div class="step-content">
+                <div class="form-group">
+                    <label for="activity-level">日常活动水平</label>
+                    <select id="activity-level" required>
+                        <option value="">请选择活动水平</option>
+                        <option value="1.2">久坐型（几乎不运动，办公室工作）</option>
+                        <option value="1.375">轻度活动（每周1-3次轻度运动）</option>
+                        <option value="1.55">中度活动（每周3-5次中度运动）</option>
+                        <option value="1.725">高度活动（每周6-7次高强度运动）</option>
+                        <option value="1.9">极高活动（体力劳动+每日高强度运动）</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="goal">健康目标</label>
+                    <select id="goal" required>
+                        <option value="">请选择健康目标</option>
+                        <option value="maintain">维持当前体重</option>
+                        <option value="lose">减脂（每周减重0.5kg）</option>
+                        <option value="gain">增肌（每周增重0.25kg）</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="sleep-hours">每日睡眠时间（小时）</label>
+                    <input type="number" id="sleep-hours" step="0.5" min="4" max="12" placeholder="4-12" required>
+                </div>
+                <div class="form-group">
+                    <label for="water-intake">每日饮水量（毫升）</label>
+                    <input type="number" id="water-intake" min="500" max="5000" placeholder="500-5000" required>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" id="to-step3-2">上一步</button>
+                <button class="btn btn-primary" id="to-step5">计算并查看结果</button>
+            </div>
+        </div>
+
+        <!-- 步骤5：结果展示 -->
+        <div class="step-container" id="step5">
+            <h2 class="step-title">全面健康指标计算结果</h2>
+            
+            <!-- 结果概览 -->
+            <div class="results-container" id="results">
+                <h3 class="results-title">核心健康指标概览</h3>
+                <div class="results-grid">
+                    <div class="result-card">
+                        <h3>身体质量指数（BMI）</h3>
+                        <div class="result-value" id="bmi-result">--</div>
+                        <div class="result-desc" id="bmi-category">未计算</div>
+                        <div class="result-risk" id="bmi-risk">--</div>
+                    </div>
+                    <div class="result-card">
+                        <h3>体脂率（美国海军方法）</h3>
+                        <div class="result-value" id="bfp-result">--%</div>
+                        <div class="result-desc" id="bfp-category">未计算</div>
+                        <div class="result-risk" id="bfp-risk">--</div>
+                    </div>
+                    <div class="result-card">
+                        <h3>理想体重范围</h3>
+                        <div class="result-value" id="ideal-weight-result">--</div>
+                        <div class="result-desc" id="ideal-weight-desc">Hamwi & Devine 公式综合</div>
+                    </div>
+                    <div class="result-card">
+                        <h3>基础代谢率（BMR）</h3>
+                        <div class="result-value" id="bmr-result">-- 千卡/天</div>
+                        <div class="result-desc" id="bmr-desc">Mifflin-St Jeor 方程</div>
+                    </div>
+                    <div class="result-card">
+                        <h3>总日常能量消耗（TDEE）</h3>
+                        <div class="result-value" id="tdee-result">-- 千卡/天</div>
+                        <div class="result-desc" id="tdee-desc">基于日常活动水平</div>
+                    </div>
+                    <div class="result-card">
+                        <h3>目标每日热量摄入</h3>
+                        <div class="result-value" id="target-calorie-result">-- 千卡/天</div>
+                        <div class="result-desc" id="target-calorie-desc">基于您的健康目标</div>
+                    </div>
+                </div>
+
+                <!-- BMI 可视化刻度尺 -->
+                <h3 style="text-align: center; margin: 20px 0;">BMI 分类可视化刻度尺</h3>
+                <div class="bmi-scale">
+                    <div class="bmi-markers">
+                        <span class="bmi-marker">18.5（偏瘦）</span>
+                        <span class="bmi-marker">24.0（正常）</span>
+                        <span class="bmi-marker">28.0（超重）</span>
+                        <span class="bmi-marker">30.0（肥胖）</span>
+                        <span class="bmi-marker">40.0（重度肥胖）</span>
+                    </div>
+                    <div class="bmi-pointer" id="bmi-pointer" style="left: 50%;"></div>
+                </div>
+
+                <!-- 健康趋势图表 -->
+                <h3 style="text-align: center; margin: 30px 0;">健康指标历史趋势图表</h3>
+                <div class="chart-container">
+                    <canvas id="health-chart"></canvas>
+                </div>
+
+                <!-- 个性化健康建议 -->
+                <div class="advice-container">
+                    <h3 class="advice-title">个性化健康建议</h3>
+                    <ul class="advice-list" id="advice-list">
+                        <!-- 建议内容将通过JS动态生成 -->
+                    </ul>
+                </div>
+
+                <!-- 操作按钮 -->
+                <button class="btn btn-export" id="export-pdf">导出PDF报告</button>
+                <button class="btn btn-secondary" style="width: 100%; margin-top: 10px;" id="reset-calculator">重置计算器</button>
+            </div>
+
+            <!-- 历史记录 -->
+            <div class="history-container">
+                <h3 class="history-title">测量历史记录</h3>
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>日期时间</th>
+                            <th>姓名</th>
+                            <th>BMI</th>
+                            <th>体脂率</th>
+                            <th>BMR</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table-body">
+                        <!-- 历史记录将通过JS动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量定义
+        let currentUnit = "metric"; // 默认公制单位
+        let currentStep = 1; // 默认当前步骤
+        let userData = {}; // 存储用户输入数据
+        let healthResults = {}; // 存储计算结果
+        let historyRecords = JSON.parse(localStorage.getItem("healthHistory")) || []; // 存储历史记录
+
+        // 页面加载完成后初始化
+        document.addEventListener("DOMContentLoaded", function() {
+            initStepNavigation();
+            initUnitSwitch();
+            initFormButtons();
+            initCalculator();
+            renderHistoryTable();
+            initHealthChart();
+        });
+
+        // 1. 初始化步骤导航
+        function initStepNavigation() {
+            const stepBtns = document.querySelectorAll(".step-btn");
+            stepBtns.forEach(btn => {
+                btn.addEventListener("click", function() {
+                    const targetStep = parseInt(this.dataset.step);
+                    goToStep(targetStep);
+                });
+            });
+        }
+
+        // 切换到指定步骤
+        function goToStep(step) {
+            // 隐藏所有步骤
+            document.querySelectorAll(".step-container").forEach(container => {
+                container.classList.remove("active");
+            });
+            // 移除所有步骤按钮的激活状态
+            document.querySelectorAll(".step-btn").forEach(btn => {
+                btn.classList.remove("active");
+            });
+            // 激活目标步骤
+            currentStep = step;
+            document.getElementById(`step${step}`).classList.add("active");
+            document.querySelector(`.step-btn[data-step="${step}"]`).classList.add("active");
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // 2. 初始化单位切换
+        function initUnitSwitch() {
+            const metricBtn = document.getElementById("metric-unit");
+            const imperialBtn = document.getElementById("imperial-unit");
+            const heightLabel = document.querySelector('label[for="height"]');
+            const weightLabel = document.querySelector('label[for="weight"]');
+            const waistLabel = document.querySelector('label[for="waist"]');
+            const hipLabel = document.querySelector('label[for="hip"]');
+            const neckLabel = document.querySelector('label[for="neck"]');
+
+            metricBtn.addEventListener("click", function() {
+                currentUnit = "metric";
+                metricBtn.classList.add("active");
+                imperialBtn.classList.remove("active");
+                // 更新标签文本
+                heightLabel.textContent = "身高（公制：厘米 | 英制：英寸）";
+                weightLabel.textContent = "体重（公制：千克 | 英制：磅）";
+                waistLabel.textContent = "腰围（公制：厘米 | 英制：英寸）";
+                hipLabel.textContent = "臀围（公制：厘米 | 英制：英寸）";
+                neckLabel.textContent = "颈围（公制：厘米 | 英制：英寸）";
+                // 更新输入框占位符
+                document.getElementById("height").placeholder = "请输入身高（厘米）";
+                document.getElementById("weight").placeholder = "请输入体重（千克）";
+            });
+
+            imperialBtn.addEventListener("click", function() {
+                currentUnit = "imperial";
+                imperialBtn.classList.add("active");
+                metricBtn.classList.remove("active");
+                // 更新标签文本
+                heightLabel.textContent = "身高（公制：厘米 | 英制：英寸）";
+                weightLabel.textContent = "体重（公制：千克 | 英制：磅）";
+                waistLabel.textContent = "腰围（公制：厘米 | 英制：英寸）";
+                hipLabel.textContent = "臀围（公制：厘米 | 英制：英寸）";
+                neckLabel.textContent = "颈围（公制：厘米 | 英制：英寸）";
+                // 更新输入框占位符
+                document.getElementById("height").placeholder = "请输入身高（英寸）";
+                document.getElementById("weight").placeholder = "请输入体重（磅）";
+            });
+        }
+
+        // 3. 初始化表单按钮
+        function initFormButtons() {
+            // 步骤切换按钮
+            document.getElementById("to-step2").addEventListener("click", () => goToStep(2));
+            document.getElementById("to-step1").addEventListener("click", () => goToStep(1));
+            document.getElementById("to-step3").addEventListener("click", () => goToStep(3));
+            document.getElementById("to-step2-2").addEventListener("click", () => goToStep(2));
+            document.getElementById("to-step4").addEventListener("click", () => goToStep(4));
+            document.getElementById("to-step3-2").addEventListener("click", () => goToStep(3));
+            document.getElementById("to-step5").addEventListener("click", function() {
+                collectUserData();
+                calculateAllHealthIndices();
+                displayResults();
+                generateAdvice();
+                saveToHistory();
+                renderHistoryTable();
+                updateHealthChart();
+                goToStep(5);
+            });
+
+            // 重置计算器
+            document.getElementById("reset-calculator").addEventListener("click", function() {
+                if (confirm("确定要重置计算器吗？所有当前输入数据将被清除。")) {
+                    resetCalculator();
+                }
+            });
+
+            // 导出PDF
+            document.getElementById("export-pdf").addEventListener("click", exportPDFReport);
+        }
+
+        // 4. 初始化计算器
+        function initCalculator() {
+            // 清空表单（可选）
+            resetCalculator();
+        }
+
+        // 5. 收集用户输入数据
+        function collectUserData() {
+            userData = {
+                fullname: document.getElementById("fullname").value.trim(),
+                age: parseInt(document.getElementById("age").value),
+                gender: document.getElementById("gender").value,
+                height: parseFloat(document.getElementById("height").value),
+                weight: parseFloat(document.getElementById("weight").value),
+                waist: parseFloat(document.getElementById("waist").value),
+                hip: parseFloat(document.getElementById("hip").value),
+                neck: parseFloat(document.getElementById("neck").value),
+                chestSkin: parseFloat(document.getElementById("chest-skin").value) || 0,
+                abdomenSkin: parseFloat(document.getElementById("abdomen-skin").value) || 0,
+                thighSkin: parseFloat(document.getElementById("thigh-skin").value) || 0,
+                biaValue: parseFloat(document.getElementById("bia-value").value) || 0,
+                activityLevel: parseFloat(document.getElementById("activity-level").value),
+                goal: document.getElementById("goal").value,
+                sleepHours: parseFloat(document.getElementById("sleep-hours").value),
+                waterIntake: parseFloat(document.getElementById("water-intake").value),
+                unit: currentUnit,
+                dateTime: new Date().toLocaleString()
+            };
+
+            // 单位转换：英制转公制（便于计算，所有计算基于公制）
+            if (currentUnit === "imperial") {
+                userData.height = userData.height * 2.54; // 英寸转厘米
+                userData.weight = userData.weight * 0.453592; // 磅转千克
+                userData.waist = userData.waist * 2.54; // 英寸转厘米
+                userData.hip = userData.hip * 2.54; // 英寸转厘米
+                userData.neck = userData.neck * 2.54; // 英寸转厘米
+            }
+        }
+
+        // 6. 计算所有健康指标（核心医学算法）
+        function calculateAllHealthIndices() {
+            const data = userData;
+            const heightM = data.height / 100; // 转换为米
+
+            // 6.1 BMI 计算（身体质量指数）
+            const bmi = data.weight / (heightM * heightM);
+            let bmiCategory = "";
+            let bmiRisk = "";
+            let bmiRiskClass = "";
+
+            if (bmi < 18.5) {
+                bmiCategory = "偏瘦（低体重）";
+                bmiRisk = "营养不良、免疫力下降风险";
+                bmiRiskClass = "risk-warning";
+            } else if (bmi >= 18.5 && bmi < 24.0) {
+                bmiCategory = "正常（标准体重）";
+                bmiRisk = "健康风险较低";
+                bmiRiskClass = "risk-normal";
+            } else if (bmi >= 24.0 && bmi < 28.0) {
+                bmiCategory = "超重";
+                bmiRisk = "高血脂、高血压风险增加";
+                bmiRiskClass = "risk-warning";
+            } else if (bmi >= 28.0 && bmi < 30.0) {
+                bmiCategory = "肥胖（轻度）";
+                bmiRisk = "糖尿病、心血管疾病风险较高";
+                bmiRiskClass = "risk-danger";
+            } else {
+                bmiCategory = "肥胖（重度）";
+                bmiRisk = "多种慢性疾病高风险";
+                bmiRiskClass = "risk-danger";
+            }
+
+            // 6.2 体脂率计算
+            // 6.2.1 美国海军方法
+            let bfpNavy = 0;
+            if (data.gender === "male") {
+                // 男性：体脂率 = 86.010 × log10(腰围 - 颈围) - 70.041 × log10(身高) + 36.76
+                const waistCm = data.waist;
+                const neckCm = data.neck;
+                const heightCm = data.height;
+                bfpNavy = 86.010 * Math.log10(waistCm - neckCm) - 70.041 * Math.log10(heightCm) + 36.76;
+            } else {
+                // 女性：体脂率 = 163.205 × log10(腰围 + 臀围 - 颈围) - 97.684 × log10(身高) - 78.387
+                const waistCm = data.waist;
+                const hipCm = data.hip;
+                const neckCm = data.neck;
+                const heightCm = data.height;
+                bfpNavy = 163.205 * Math.log10(waistCm + hipCm - neckCm) - 97.684 * Math.log10(heightCm) - 78.387;
+            }
+            bfpNavy = Math.max(0, Math.min(100, bfpNavy.toFixed(1))); // 限制在0-100之间
+
+            // 6.2.2 Jackson-Pollock 公式（3点皮褶）
+            let bfpJackson = 0;
+            if (data.chestSkin > 0 && data.abdomenSkin > 0 && data.thighSkin > 0) {
+                const sumSkinFolds = data.chestSkin + data.abdomenSkin + data.thighSkin;
+                let density = 0;
+
+                if (data.gender === "male") {
+                    // 男性（18-61岁）：密度 = 1.10938 - 0.0008267×皮褶和 + 0.0000016×皮褶和² - 0.0002574×年龄
+                    density = 1.10938 - (0.0008267 * sumSkinFolds) + (0.0000016 * sumSkinFolds * sumSkinFolds) - (0.0002574 * data.age);
+                } else {
+                    // 女性（18-61岁）：密度 = 1.0994921 - 0.0009929×皮褶和 + 0.0000023×皮褶和² - 0.0001392×年龄
+                    density = 1.0994921 - (0.0009929 * sumSkinFolds) + (0.0000023 * sumSkinFolds * sumSkinFolds) - (0.0001392 * data.age);
+                }
+
+                // 体脂率 = ((4.95 / 密度) - 4.5) × 100
+                bfpJackson = ((4.95 / density) - 4.5) * 100;
+                bfpJackson = Math.max(0, Math.min(100, bfpJackson.toFixed(1)));
+            }
+
+            // 6.2.3 BIA 模拟算法
+            let bfpBia = 0;
+            if (data.biaValue > 0) {
+                // 简化BIA算法：基于电阻抗、身高、体重、年龄、性别
+                let biaFactor = data.gender === "male" ? 0.1 : 0.15;
+                bfpBia = (data.weight / (heightM * heightM)) * biaFactor + (data.age * 0.05) - (data.biaValue * 0.001) + (data.gender === "female" ? 5 : 0);
+                bfpBia = Math.max(0, Math.min(100, bfpBia.toFixed(1)));
+            }
+
+            // 体脂率分类判断
+            let bfpCategory = "";
+            let bfpRisk = "";
+            let bfpRiskClass = "";
+            const bfp = parseFloat(bfpNavy);
+
+            if (data.gender === "male") {
+                if (bfp < 8) bfpCategory = "极低（运动员水平）";
+                else if (bfp < 15) bfpCategory = "正常";
+                else if (bfp < 20) bfpCategory = "轻度偏高";
+                else if (bfp < 25) bfpCategory = "偏高";
+                else bfpCategory = "过高（肥胖）";
+            } else {
+                if (bfp < 18) bfpCategory = "极低（运动员水平）";
+                else if (bfp < 25) bfpCategory = "正常";
+                else if (bfp < 30) bfpCategory = "轻度偏高";
+                else if (bfp < 35) bfpCategory = "偏高";
+                else bfpCategory = "过高（肥胖）";
+            }
+
+            if (bfp < (data.gender === "male" ? 8 : 18) || bfp > (data.gender === "male" ? 25 : 35)) {
+                bfpRisk = "内分泌、代谢疾病风险增加";
+                bfpRiskClass = "risk-warning";
+            } else {
+                bfpRisk = "体脂率处于健康范围";
+                bfpRiskClass = "risk-normal";
+            }
+
+            // 6.3 理想体重范围计算
+            let idealWeightHamwi = 0;
+            let idealWeightDevine = 0;
+            let idealWeightRobinson = 0;
+            let idealWeightMiller = 0;
+
+            if (data.gender === "male") {
+                // 男性公式
+                idealWeightHamwi = 48 + (2.7 * (data.height - 152.4)); // Hamwi
+                idealWeightDevine = 50 + (0.91 * (data.height - 152.4)); // Devine
+                idealWeightRobinson = 52 + (1.9 * (data.height - 152.4)); // Robinson
+                idealWeightMiller = 56.2 + (1.41 * (data.height - 152.4)); // Miller
+            } else {
+                // 女性公式
+                idealWeightHamwi = 45.5 + (2.2 * (data.height - 152.4)); // Hamwi
+                idealWeightDevine = 45.5 + (0.91 * (data.height - 152.4)); // Devine
+                idealWeightRobinson = 49 + (1.7 * (data.height - 152.4)); // Robinson
+                idealWeightMiller = 53.1 + (1.36 * (data.height - 152.4)); // Miller
+            }
+
+            // 计算平均理想体重范围（上下浮动5%）
+            const idealWeightAvg = (idealWeightHamwi + idealWeightDevine + idealWeightRobinson + idealWeightMiller) / 4;
+            const idealWeightMin = (idealWeightAvg * 0.95).toFixed(1);
+            const idealWeightMax = (idealWeightAvg * 1.05).toFixed(1);
+            let idealWeightDisplay = `${idealWeightMin} - ${idealWeightMax} kg`;
+
+            // 若用户选择英制，转换为磅显示
+            if (userData.unit === "imperial") {
+                const minLb = (idealWeightMin * 2.20462).toFixed(1);
+                const maxLb = (idealWeightMax * 2.20462).toFixed(1);
+                idealWeightDisplay = `${minLb} - ${maxLb} lb`;
+            }
+
+            // 6.4 基础代谢率（BMR）计算
+            let bmrHarris = 0;
+            let bmrMifflin = 0;
+            let bmrKatch = 0;
+
+            // 6.4.1 Harris-Benedict 方程
+            if (data.gender === "male") {
+                bmrHarris = 88.362 + (13.397 * data.weight) + (4.799 * data.height) - (5.677 * data.age);
+            } else {
+                bmrHarris = 447.593 + (9.247 * data.weight) + (3.098 * data.height) - (4.330 * data.age);
+            }
+
+            // 6.4.2 Mifflin-St Jeor 方程（更准确，推荐）
+            if (data.gender === "male") {
+                bmrMifflin = (10 * data.weight) + (6.25 * data.height) - (5 * data.age) + 5;
+            } else {
+                bmrMifflin = (10 * data.weight) + (6.25 * data.height) - (5 * data.age) - 161;
+            }
+
+            // 6.4.3 Katch-McArdle 方程（基于瘦体重）
+            const leanBodyMass = data.weight * (1 - bfp / 100);
+            bmrKatch = 370 + (21.6 * leanBodyMass);
+
+            // 6.5 总日常能量消耗（TDEE）
+            const tdee = (bmrMifflin * data.activityLevel).toFixed(0);
+
+            // 6.6 目标每日热量摄入
+            let targetCalorie = 0;
+            switch (data.goal) {
+                case "maintain":
+                    targetCalorie = tdee;
+                    break;
+                case "lose":
+                    targetCalorie = (tdee - 500).toFixed(0); // 每日减少500千卡，每周减重约0.5kg
+                    break;
+                case "gain":
+                    targetCalorie = (tdee + 250).toFixed(0); // 每日增加250千卡，每周增重约0.25kg
+                    break;
+            }
+
+            // 存储所有计算结果
+            healthResults = {
+                bmi: {
+                    value: bmi.toFixed(1),
+                    category: bmiCategory,
+                    risk: bmiRisk,
+                    riskClass: bmiRiskClass,
+                    position: calculateBMIPointerPosition(bmi)
+                },
+                bfp: {
+                    navy: bfpNavy,
+                    jackson: bfpJackson,
+                    bia: bfpBia,
+                    category: bfpCategory,
+                    risk: bfpRisk,
+                    riskClass: bfpRiskClass
+                },
+                idealWeight: {
+                    range: idealWeightDisplay,
+                    hamwi: idealWeightHamwi.toFixed(1),
+                    devine: idealWeightDevine.toFixed(1),
+                    robinson: idealWeightRobinson.toFixed(1),
+                    miller: idealWeightMiller.toFixed(1)
+                },
+                bmr: {
+                    harris: bmrHarris.toFixed(0),
+                    mifflin: bmrMifflin.toFixed(0),
+                    katch: bmrKatch.toFixed(0)
+                },
+                tdee: tdee,
+                targetCalorie: targetCalorie
+            };
+        }
+
+        // 计算BMI指针位置（用于刻度尺）
+        function calculateBMIPointerPosition(bmi) {
+            // BMI范围映射到刻度尺位置（0-100%）
+            let position = 0;
+            if (bmi < 18.5) {
+                position = (bmi / 18.5) * 25;
+            } else if (bmi < 24.0) {
+                position = 25 + ((bmi - 18.5) / (24.0 - 18.5)) * 25;
+            } else if (bmi < 28.0) {
+                position = 50 + ((bmi - 24.0) / (28.0 - 24.0)) * 25;
+            } else if (bmi < 30.0) {
+                position = 75 + ((bmi - 28.0) / (30.0 - 28.0)) * 12.5;
+            } else {
+                position = Math.min(95, 87.5 + ((bmi - 30.0) / 10) * 12.5);
+            }
+            return position;
+        }
+
+        // 7. 显示计算结果
+        function displayResults() {
+            const resultsContainer = document.getElementById("results");
+            resultsContainer.style.display = "block";
+
+            // 填充核心结果
+            document.getElementById("bmi-result").textContent = healthResults.bmi.value;
+            document.getElementById("bmi-category").textContent = healthResults.bmi.category;
+            document.getElementById("bmi-risk").textContent = healthResults.bmi.risk;
+            document.getElementById("bmi-risk").className = `result-risk ${healthResults.bmi.riskClass}`;
+
+            document.getElementById("bfp-result").textContent = `${healthResults.bfp.navy}%`;
+            document.getElementById("bfp-category").textContent = healthResults.bfp.category;
+            document.getElementById("bfp-risk").textContent = healthResults.bfp.risk;
+            document.getElementById("bfp-risk").className = `result-risk ${healthResults.bfp.riskClass}`;
+
+            document.getElementById("ideal-weight-result").textContent = healthResults.idealWeight.range;
+
+            document.getElementById("bmr-result").textContent = `${healthResults.bmr.mifflin} 千卡/天`;
+            document.getElementById("tdee-result").textContent = `${healthResults.tdee} 千卡/天`;
+            document.getElementById("target-calorie-result").textContent = `${healthResults.targetCalorie} 千卡/天`;
+
+            // 更新BMI指针位置
+            document.getElementById("bmi-pointer").style.left = `${healthResults.bmi.position}%`;
+        }
+
+        // 8. 生成个性化健康建议
+        function generateAdvice() {
+            const adviceList = document.getElementById("advice-list");
+            adviceList.innerHTML = "";
+            const data = userData;
+            const results = healthResults;
+
+            // 基础建议模板
+            const adviceTemplates = [
+                `您好，${data.fullname}（${data.age}岁），您的BMI为${results.bmi.value}，属于${results.bmi.category}范围。`,
+                `您的体脂率为${results.bfp.navy}%，属于${results.bfp.category}，建议保持或调整至更健康水平。`,
+                `您的理想体重范围为${results.idealWeight.range}，当前体重与理想体重的偏差可通过合理饮食和运动调整。`,
+                `您的基础代谢率（BMR）为${results.bmr.mifflin}千卡/天，每日总能量消耗（TDEE）为${results.tdee}千卡/天。`,
+                `基于您的${data.goal === "maintain" ? "体重维持" : data.goal === "lose" ? "减脂" : "增肌"}目标，建议每日热量摄入控制在${results.targetCalorie}千卡。`
+            ];
+
+            // 针对性建议
+            if (results.bmi.riskClass === "risk-warning" || results.bmi.riskClass === "risk-danger") {
+                adviceTemplates.push("建议增加每日运动量，每周至少进行150分钟中等强度有氧运动（如快走、游泳、骑行）。");
+                adviceTemplates.push("饮食上建议减少高油、高糖、高盐食物摄入，增加蔬菜、水果和优质蛋白质（如鸡胸肉、鱼类、豆类）的比例。");
+            } else {
+                adviceTemplates.push("您的BMI处于健康范围，建议保持当前的运动和饮食习惯，维持身体健康状态。");
+            }
+
+            if (data.sleepHours < 7 || data.sleepHours > 9) {
+                adviceTemplates.push(`您当前每日睡眠时间为${data.sleepHours}小时，建议调整至7-9小时，良好的睡眠有助于维持正常代谢和身体健康。`);
+            } else {
+                adviceTemplates.push(`您当前每日睡眠时间为${data.sleepHours}小时，处于健康范围，建议继续保持规律的作息习惯。`);
+            }
+
+            if (data.waterIntake < 1500) {
+                adviceTemplates.push(`您当前每日饮水量为${data.waterIntake}毫升，建议增加至1500-2000毫升，充足的水分有助于促进新陈代谢和身体排毒。`);
+            } else {
+                adviceTemplates.push(`您当前每日饮水量为${data.waterIntake}毫升，处于健康范围，建议继续保持良好的饮水习惯。`);
+            }
+
+            // 渲染建议列表
+            adviceTemplates.forEach(advice => {
+                const li = document.createElement("li");
+                li.textContent = advice;
+                adviceList.appendChild(li);
+            });
+        }
+
+        // 9. 保存到历史记录
+        function saveToHistory() {
+            const record = {
+                fullname: userData.fullname,
+                age: userData.age,
+                gender: userData.gender,
+                bmi: healthResults.bmi.value,
+                bfp: healthResults.bfp.navy,
+                bmr: healthResults.bmr.mifflin,
+                tdee: healthResults.tdee,
+                dateTime: userData.dateTime,
+                unit: userData.unit
+            };
+
+            historyRecords.unshift(record); // 添加到数组开头
+            if (historyRecords.length > 10) {
+                historyRecords.pop(); // 最多保存10条记录
+            }
+
+            // 保存到本地存储
+            localStorage.setItem("healthHistory", JSON.stringify(historyRecords));
+        }
+
+        // 10. 渲染历史记录表格
+        function renderHistoryTable() {
+            const tableBody = document.getElementById("history-table-body");
+            tableBody.innerHTML = "";
+
+            if (historyRecords.length === 0) {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `<td colspan="5" style="text-align: center; color: var(--gray-color);">暂无历史记录</td>`;
+                tableBody.appendChild(tr);
+                return;
+            }
+
+            historyRecords.forEach(record => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${record.dateTime}</td>
+                    <td>${record.fullname}</td>
+                    <td>${record.bmi}</td>
+                    <td>${record.bfp}%</td>
+                    <td>${record.bmr}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // 11. 初始化健康图表
+        function initHealthChart() {
+            const ctx = document.getElementById("health-chart").getContext("2d");
+            const chartData = {
+                labels: historyRecords.slice(0, 5).map(record => record.dateTime.split(" ")[0]).reverse() || ["暂无数据"],
+                datasets: [
+                    {
+                        label: "BMI",
+                        data: historyRecords.slice(0, 5).map(record => parseFloat(record.bmi)).reverse() || [0],
+                        borderColor: var(--primary-color),
+                        backgroundColor: "rgba(37, 99, 235, 0.1)",
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: "体脂率（%）",
+                        data: historyRecords.slice(0, 5).map(record => parseFloat(record.bfp)).reverse() || [0],
+                        borderColor: var(--success-color),
+                        backgroundColor: "rgba(16, 185, 129, 0.1)",
+                        tension: 0.3,
+                        fill: true
+                    }
+                ]
+            };
+
+            // 解决CSS变量无法直接在JS中使用的问题
+            chartData.datasets[0].borderColor = "#2563eb";
+            chartData.datasets[1].borderColor = "#10b981";
+
+            new Chart(ctx, {
+                type: "line",
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: "top",
+                        },
+                        tooltip: {
+                            mode: "index",
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 12. 更新健康图表
+        function updateHealthChart() {
+            initHealthChart(); // 重新初始化图表（简化版）
+        }
+
+        // 13. 导出PDF报告
+        function exportPDFReport() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                orientation: "portrait",
+                unit: "mm",
+                format: "a4"
+            });
+
+            // 设置中文字体（需额外配置，此处使用默认字体，英文/数字正常显示）
+            doc.setFontSize(16);
+            doc.text("全面健康指标报告", 95, 20, { align: "center" });
+            doc.setFontSize(12);
+            doc.text(`报告生成时间：${new Date().toLocaleString()}`, 20, 35);
+            doc.text(`用户姓名：${userData.fullname}`, 20, 45);
+            doc.text(`年龄：${userData.age}岁 | 性别：${userData.gender === "male" ? "男性" : "女性"}`, 20, 55);
+
+            // 绘制核心指标表格
+            const coreData = [
+                ["指标名称", "测量结果", "分类/说明"],
+                ["BMI（身体质量指数）", healthResults.bmi.value, healthResults.bmi.category],
+                ["体脂率（美国海军方法）", `${healthResults.bfp.navy}%`, healthResults.bfp.category],
+                ["理想体重范围", healthResults.idealWeight.range, "健康参考范围"],
+                ["基础代谢率（BMR）", `${healthResults.bmr.mifflin} 千卡/天`, "Mifflin-St Jeor 方程"],
+                ["总日常能量消耗（TDEE）", `${healthResults.tdee} 千卡/天`, "基于活动水平"],
+                ["目标每日热量摄入", `${healthResults.targetCalorie} 千卡/天`, `基于${userData.goal === "maintain" ? "体重维持" : userData.goal === "lose" ? "减脂" : "增肌"}目标`]
+            ];
+
+            doc.autoTable({
+                head: [coreData[0]],
+                body: coreData.slice(1),
+                startY: 70,
+                styles: {
+                    fontSize: 10,
+                    cellPadding: 5
+                },
+                headStyles: {
+                    fillColor: [37, 99, 235],
+                    textColor: [255, 255, 255]
+                }
+            });
+
+            // 添加健康建议
+            const adviceY = doc.lastAutoTable.finalY + 20;
+            doc.setFontSize(14);
+            doc.text("个性化健康建议", 20, adviceY);
+            doc.setFontSize(10);
+
+            const adviceList = document.getElementById("advice-list").querySelectorAll("li");
+            let adviceYOffset = 0;
+            adviceList.forEach((advice, index) => {
+                if (adviceY + 10 + adviceYOffset > 280) {
+                    doc.addPage();
+                    adviceYOffset = 0;
+                }
+                doc.text(`${index + 1}. ${advice.textContent}`, 20, adviceY + 10 + adviceYOffset);
+                adviceYOffset += 7;
+            });
+
+            // 保存PDF
+            doc.save(`${userData.fullname}_健康报告_${new Date().toLocaleDateString().replace(/\//g, "-")}.pdf`);
+        }
+
+        // 14. 重置计算器
+        function resetCalculator() {
+            // 清空所有输入框
+            document.querySelectorAll("input, select").forEach(element => {
+                element.value = "";
+            });
+
+            // 重置全局变量
+            userData = {};
+            healthResults = {};
+            currentStep = 1;
+
+            // 隐藏结果容器
+            document.getElementById("results").style.display = "none";
+
+            // 回到第一步
+            goToStep(1);
+
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    </script>
+</body>
+</html>
